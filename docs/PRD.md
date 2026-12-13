@@ -33,7 +33,7 @@ Claims arrive by phone and email; staff work from shared inboxes and spreadsheet
 | Must | Seeded users and role checks; docker-compose; README; AI journal; core tests |
 | Should | Angular: claimant flow and officer queue + claim workbench |
 | Should | Workload and exposure endpoints; OpenAPI contract with a generated client |
-| Could | Lead dashboard; live updates (SSE); document upload |
+| Could | Lead dashboard (built); live updates (SSE); document upload |
 | Won't | Real auth (OIDC), payments, FX conversion, public hosting |
 
 ## Claim lifecycle
@@ -70,6 +70,5 @@ Money as `BigDecimal` with a currency; optimistic locking on every command; RFC 
 | --- | --- | --- |
 | Events annotated `@Externalized` on domain records | Mapped to a separate integration envelope | Internal refactors must not break consumers |
 | `claimVersion` in the event envelope | Dropped | Not known until flush; ordering comes from the partition key |
-| openapi-generator for the Angular client | `ng-openapi-gen` (or hand-written fallback) | Pure Node, no Java tooling in the frontend build |
+| openapi-generator for the Angular client | `ng-openapi-gen` | Pure Node, no Java tooling in the frontend build |
 | Paged lists | Unpaged | Demo volumes; first change for real data |
-| _fill in anything else that changed_ | | |

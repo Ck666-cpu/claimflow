@@ -1,5 +1,5 @@
 # Pre-submission check for ClaimFlow. Run from the repo root:
-#   powershell -ExecutionPolicy Bypass -File .\scripts\check-submission.ps1
+#   powershell -ExecutionPolicy Bypass -File .\docs\check-submission.ps1
 #   ... -Build                 also runs mvn verify + npm run build
 #   ... -Forbid word1,word2    words that must not appear in tracked files (e.g. the client's name)
 param([switch]$Build, [string[]]$Forbid = @())
@@ -26,7 +26,7 @@ Write-Host "`n== Deliverables ==" -ForegroundColor Cyan
 foreach ($f in @('README.md','AI_JOURNAL.md','docker-compose.yml','docs/decisions.md','docs/api/claims.http','pom.xml','web/package.json')) {
   if (Test-Path $f) { Ok "$f" } else { Fail "$f missing" }
 }
-foreach ($f in @('docs/PRD.md','docs/events.md','docs/api/openapi.yaml','docs/prompts')) {
+foreach ($f in @('docs/PRD.md','docs/events.md','docs/api/openapi.yaml')) {
   if (Test-Path $f) { Ok "$f" } else { Warn "$f missing (recommended)" }
 }
 

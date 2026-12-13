@@ -146,7 +146,7 @@ The brief asks for ruthless prioritisation, so I built depth on the backend firs
 - Domain events stored in a transactional outbox (Spring Modulith) and published to Kafka, keyed by claim for per-claim ordering.
 - Notification service consuming those events, with deduplication and a dead-letter topic.
 - Workload and exposure metrics for staff.
-- Angular app: claimant flow and officer workbench. _(edit: add the lead dashboard if finished)_
+- Angular app: claimant flow, officer queue and workbench, and the lead dashboard (workload and exposure).
 
 **Not built, deliberately**
 
@@ -163,4 +163,4 @@ The brief asks for ruthless prioritisation, so I built depth on the backend firs
 
 ## How I worked with AI
 
-Planning, design and specs with Claude (chat); implementation with Claude Code in IntelliJ, from the specs in [`docs/prompts/`](docs/prompts/), one part at a time with a review stop and a check after each. Every part was run and reviewed before committing. Details, including what I challenged and overrode: [`AI_JOURNAL.md`](AI_JOURNAL.md).
+Planning, design and specs with Claude (chat); implementation with Claude Code in IntelliJ from specs written in the chat, one part at a time with a review stop and a check after each. Every part was run and reviewed before committing. Details, including what I challenged and overrode: [`AI_JOURNAL.md`](AI_JOURNAL.md).

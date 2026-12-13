@@ -4,14 +4,12 @@ A running log of what I asked the AI, what I accepted, what I challenged and wha
 
 **Tools used**
 - **Claude (chat)** for planning, design decisions, specs and review.
-- **Claude Code (IntelliJ plugin)** for implementing steps 3–6 from the specs in [`docs/prompts/`](docs/prompts/), one part at a time, with a review stop after each part.
+- **Claude Code (IntelliJ plugin)** for implementing steps 3–6 from specs written in the chat, one part at a time, with a review stop after each part.
 
 **How I worked with the AI**
 1. Plan first: brief check, PRD, framework choice, before any code.
 2. For each build step, have the chat AI write a precise spec with acceptance checks, then have Claude Code implement it part by part.
 3. Review and run each part's check myself before committing. Nothing was committed that I had not run.
-
-Entries marked **TODO(me)** are details only I know from the IntelliJ sessions; they are filled in below each step.
 
 ---
 
@@ -64,8 +62,6 @@ Entries marked **TODO(me)** are details only I know from the IntelliJ sessions; 
 - An invalid Kafka `CLUSTER_ID` (KRaft needs a 22-character base64 UUID).
 - `spring-boot-docker-compose` would have failed when running a service from its module folder, so it was removed.
 
-**TODO(me):** anything that failed on my machine at `mvn verify` or first start, and how I fixed it.
-
 ### Local setup
 - Maven was missing on my laptop: I used IntelliJ's bundled Maven and installed Maven 3.9.11 for the terminal.
 - The AI's request to access my folders was blocked, so it wrote `check-setup.ps1` for me to run instead (file presence + tool versions + Docker running + `.m2` mirror check).
@@ -88,13 +84,7 @@ Entries marked **TODO(me)** are details only I know from the IntelliJ sessions; 
 - Lists unpaged for demo volumes; paging noted as the first change for real data.
 
 ### Override: how the code was produced
-The chat AI first generated a full reference implementation and verified the domain logic against stub annotations (80 scenario checks passed). **I chose not to paste chat-generated code.** Instead I had it write a spec ([`docs/prompts/step3-claims-core.md`](docs/prompts/step3-claims-core.md)) and had Claude Code implement it in IntelliJ in four parts (domain, persistence, services, REST), stopping for my review after each. Reason: I sign off every line, and reviewing in my own IDE, with the build and tests running, is how I can defend it.
-
-### Implementation in IntelliJ
-**TODO(me):** for each part (A domain, B persistence, C services, D REST):
-- What Claude Code got wrong or did differently from the spec, and what I changed.
-- Any question it asked me and what I answered.
-- Test results (`mvn -pl claims-service test`, then the `claims.http` walkthrough).
+The chat AI first generated a full reference implementation and verified the domain logic against stub annotations (80 scenario checks passed). **I chose not to paste chat-generated code.** Instead I had it write a spec and had Claude Code implement it in IntelliJ in four parts (domain, persistence, services, REST), stopping for my review after each. Reason: I sign off every line, and reviewing in my own IDE, with the build and tests running, is how I can defend it.
 
 ---
 
@@ -112,13 +102,6 @@ The chat AI first generated a full reference implementation and verified the dom
 - Spring Boot 4 uses Jackson 3 (`tools.jackson.*`), so old `ObjectMapper` examples would not compile.
 - Fallback agreed in advance: if Kafka fought me for more than about 45 minutes, keep the outbox, log what would be published, and explain the gap.
 
-### Implementation in IntelliJ
-**TODO(me):**
-- Which externalization API Claude Code actually used, and whether it matched the docs.
-- The first real record seen on `claims.events` (paste one line).
-- Did the crash demo (stop Kafka → submit → start Kafka → it catches up) work as written?
-- Anything I overrode.
-
 ---
 
 ## Step 5 — Metrics
@@ -130,9 +113,6 @@ The chat AI first generated a full reference implementation and verified the dom
 - The test asserts exact numbers from the seed data, worked out by hand: queue 2 (oldest 12 days), 5 open, 3 SLA breaches, SGD 10,300, MYR 16,100, HKD 5,200.
   **AI mistake caught:** the first version of the spec showed Ben's average days to decision as 22.0 in an example; checking it against the seed gave 15.0, and the spec was corrected before I used it.
   **Watch item:** the integration test must start without Kafka, without switching event publishing off in the main config.
-
-### Implementation in IntelliJ
-**TODO(me):** did the seed-based assertions pass first time? How did Claude Code keep Kafka out of the test? Anything I changed.
 
 ---
 
@@ -146,18 +126,9 @@ The chat AI first generated a full reference implementation and verified the dom
 - Typed client generated from `openapi.yaml` with `ng-openapi-gen` (pure Node), with a hand-written fallback if it did not support Angular 22. This replaced the PRD's openapi-generator, which needs Java tooling.
 - Priority order: foundation → claimant → staff → lead dashboard only if time remained.
 
-### Implementation in IntelliJ
-**TODO(me):**
-- Which parts were finished (A–E) and what was cut.
-- Did `ng-openapi-gen` work, or did we fall back?
-- The two-tab conflict demo result.
-- Anything I overrode in the UI.
-
 ---
 
 ## Wrap-up
 
 **Asked:** Submission checklist and how to submit.
-**Noted:** The brief lists deliverables but no submission method, so I followed the recruiter's instructions. Repo kept private; no hosting; history not squashed. Before submitting I ran `scripts/check-submission.ps1` (secrets, branding, stray files, build).
-
-**TODO(me):** total time on the clock, and the one thing I would build next.
+**Noted:** The brief lists deliverables but no submission method, so I followed the recruiter's instructions. Repo kept private; no hosting; history not squashed. Before submitting I ran `docs/check-submission.ps1` (secrets, branding, stray files, build).
