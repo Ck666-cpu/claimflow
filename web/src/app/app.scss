@@ -4,6 +4,9 @@
 }
 
 .topbar {
+  position: sticky;
+  top: 0;
+  z-index: 15;
   display: flex;
   align-items: center;
   gap: var(--space-5);
@@ -13,10 +16,19 @@
 }
 
 .brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
   font-weight: 700;
   font-size: 1.15rem;
   color: var(--text);
   text-decoration: none;
+}
+
+.logo {
+  width: 22px;
+  height: 22px;
+  color: var(--accent);
 }
 
 .nav {
@@ -62,4 +74,38 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
+
+  &:focus {
+    outline: none;
+  }
+}
+
+/* Phones: brand and user on the first row, navigation on its own scrollable row below */
+@media (max-width: 640px) {
+  .topbar {
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-3);
+    padding: var(--space-2) var(--space-3);
+  }
+
+  .nav {
+    order: 3;
+    width: 100%;
+    overflow-x: auto;
+    gap: var(--space-4);
+    white-space: nowrap;
+  }
+
+  .who {
+    gap: var(--space-3);
+  }
+
+  .user .role,
+  .hide-xs {
+    display: none;
+  }
+
+  .page {
+    padding: var(--space-3);
+  }
 }

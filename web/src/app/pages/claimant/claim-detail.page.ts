@@ -8,15 +8,21 @@ import { ErrorBannerService } from '../../core/error-banner.service';
 import { pollWhileVisible } from '../../core/polling';
 import { nonBlank } from '../../shared/validators';
 import { ClaimOverviewComponent } from '../../shared/claim-overview.component';
+import { ClaimProgressComponent } from '../../shared/claim-progress.component';
+import { SkeletonRowsComponent } from '../../shared/skeleton.component';
 import { ClaimTimelineComponent } from '../../shared/claim-timeline.component';
 
 @Component({
   selector: 'app-claim-detail-page',
-  imports: [ReactiveFormsModule, RouterLink, ClaimOverviewComponent, ClaimTimelineComponent],
+  imports: [ReactiveFormsModule, RouterLink, ClaimOverviewComponent, ClaimProgressComponent, ClaimTimelineComponent, SkeletonRowsComponent],
   template: `
     <a routerLink="/claims" class="back">← My claims</a>
 
     @if (claim(); as c) {
+      <div class="card">
+        <app-claim-progress [claim]="c" />
+      </div>
+
       @if (openRequest(); as request) {
         <div class="card question">
           <h2>We need more information</h2>
@@ -67,7 +73,12 @@ import { ClaimTimelineComponent } from '../../shared/claim-timeline.component';
         </div>
       }
     } @else if (!notFound()) {
-      <p class="muted">Loading…</p>
+      <app-skeleton-rows [rows]="3" />
+    } @else {
+      <div class="card empty-state">
+        <strong>Claim not found.</strong>
+        <a routerLink="/claims">Back to my claims</a>
+      </div>
     }
   `,
   styles: `

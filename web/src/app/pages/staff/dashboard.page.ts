@@ -1,5 +1,6 @@
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { ExposureReport } from '../../api/models/exposure-report';
 import { MarketExposure } from '../../api/models/market-exposure';
 import { WorkloadReport } from '../../api/models/workload-report';
@@ -7,6 +8,7 @@ import { ClaimsApi } from '../../core/claims-api.service';
 import { pollWhileVisible } from '../../core/polling';
 import { SessionService } from '../../core/session.service';
 import { MoneyPipe } from '../../shared/money.pipe';
+import { SkeletonRowsComponent } from '../../shared/skeleton.component';
 
 const AGE_BUCKETS = ['0-7d', '8-30d', '31d+'] as const;
 
@@ -14,10 +16,12 @@ const AGE_BUCKETS = ['0-7d', '8-30d', '31d+'] as const;
  * Team dashboard from GET /api/v1/metrics/workload (officers and leads) and /exposure (leads only).
  * Exposure is per market in that market's currency: there is no total across currencies, and bars
  * only compare figures within one row, never across rows.
+ * Leads can click a tile to open the matching filtered list. Officers' tiles are team-wide counts
+ * while their list holds only their own claims, so for them only the queue tile is a link.
  */
 @Component({
   selector: 'app-dashboard-page',
-  imports: [DatePipe, DecimalPipe, MoneyPipe],
+  imports: [DatePipe, DecimalPipe, MoneyPipe, RouterLink, SkeletonRowsComponent],
   template: `
     <div class="title-row">
       <h1>Dashboard</h1>
@@ -28,26 +32,27 @@ const AGE_BUCKETS = ['0-7d', '8-30d', '31d+'] as const;
 
     @if (workload(); as w) {
       <div class="tiles">
-        <div class="card tile">
+        <a class="card tile" routerLink="/work/queue">
           <span class="label">Unassigned queue</span>
           <span class="value">{{ w.queue?.unassigned }}</span>
           <span class="muted small">{{ w.queue?.oldestAgeDays != null ? 'oldest ' + w.queue?.oldestAgeDays + ' days' : 'empty' }}</span>
-        </div>
-        <div class="card tile">
+        </a>
+        <a class="card tile" [routerLink]="isLead ? '/work/mine' : null" [queryParams]="{ status: 'INFO_REQUESTED' }">
           <span class="label">Waiting on claimant</span>
           <span class="value">{{ w.waitingOnClaimant?.count }}</span>
           <span class="muted small">{{ w.waitingOnClaimant?.oldestWaitingDays != null ? 'longest ' + w.waitingOnClaimant?.oldestWaitingDays + ' days' : 'none' }}</span>
-        </div>
-        <div class="card tile">
+        </a>
+        <a class="card tile" [routerLink]="isLead ? '/work/mine' : null">
           <span class="label">Open claims</span>
           <span class="value">{{ w.totals?.open }}</span>
           <span class="muted small">across all markets</span>
-        </div>
-        <div class="card tile" [class.alert]="(w.totals?.slaBreaches ?? 0) > 0">
+        </a>
+        <a class="card tile" [routerLink]="isLead ? '/work/mine' : null" [queryParams]="{ sla: 'breached' }"
+           [class.alert]="(w.totals?.slaBreaches ?? 0) > 0">
           <span class="label">SLA breaches</span>
           <span class="value">{{ w.totals?.slaBreaches }}</span>
           <span class="muted small">open longer than {{ w.slaDays }} days</span>
-        </div>
+        </a>
       </div>
 
       <h2>Officers</h2>
@@ -56,7 +61,9 @@ const AGE_BUCKETS = ['0-7d', '8-30d', '31d+'] as const;
           <tr>
             <th>Officer</th><th class="num">Open</th><th class="bar-col"></th>
             <th class="num">Under review</th><th class="num">Info requested</th><th class="num">Approved</th>
-            <th class="num">SLA breaches</th><th class="num">Decided (7 days)</th><th class="num">Avg days to decision (30 days)</th>
+            <th class="num">SLA breaches</th>
+            <th class="num" title="Claims approved or rejected in the last 7 days">Decided 7d</th>
+            <th class="num" title="Average days from submission to decision, for claims decided in the last 30 days">Avg days to decide</th>
           </tr>
         </thead>
         <tbody>
@@ -76,7 +83,7 @@ const AGE_BUCKETS = ['0-7d', '8-30d', '31d+'] as const;
         </tbody>
       </table></div>
     } @else {
-      <p class="muted">Loading…</p>
+      <app-skeleton-rows />
     }
 
     @if (isLead) {
@@ -120,15 +127,15 @@ const AGE_BUCKETS = ['0-7d', '8-30d', '31d+'] as const;
           <span><i class="seg0"></i>0–7 days</span><span><i class="seg1"></i>8–30 days</span><span><i class="seg2"></i>31+ days</span>
         </div>
       } @else if (!exposureFailed()) {
-        <p class="muted">Loading…</p>
+        <app-skeleton-rows [rows]="6" />
       }
     }
   `,
   styles: `
-    .title-row { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-4); }
     .small { font-size: 0.85rem; }
     .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: var(--space-3); }
-    .tile { display: flex; flex-direction: column; gap: var(--space-1); }
+    .tile { display: flex; flex-direction: column; gap: var(--space-1); color: inherit; text-decoration: none; transition: border-color 0.15s, box-shadow 0.15s; }
+    a.tile[href]:hover { border-color: var(--accent); box-shadow: 0 2px 8px rgb(0 0 0 / 0.06); }
     .tile .label { font-size: 0.85rem; color: var(--text-muted); }
     .tile .value { font-size: 2rem; font-weight: 700; line-height: 1.1; }
     .tile.alert { border-color: var(--danger); background: var(--danger-soft); }
@@ -138,9 +145,11 @@ const AGE_BUCKETS = ['0-7d', '8-30d', '31d+'] as const;
     .bar-col { width: 120px; min-width: 90px; }
     .bar { height: 10px; background: var(--bg); border-radius: 5px; overflow: hidden; display: flex; }
     .bar > span { display: block; height: 100%; background: var(--accent); }
-    .seg0, .legend .seg0 { background: #7fb3ff; }
-    .seg1, .legend .seg1 { background: var(--accent); }
-    .seg2, .legend .seg2 { background: var(--danger); }
+    /* Must out-rank '.bar > span' above, or every ageing segment is drawn in the accent colour */
+    .bar > .seg0, .legend .seg0 { background: #9cc3ff; }
+    .bar > .seg1, .legend .seg1 { background: var(--accent); }
+    .bar > .seg2, .legend .seg2 { background: var(--danger); }
+    .bar.stacked > span + span { border-left: 1px solid var(--surface); }
     tr.empty td { color: var(--text-muted); }
     .currency { margin-left: var(--space-2); }
     .legend { display: flex; gap: var(--space-4); }

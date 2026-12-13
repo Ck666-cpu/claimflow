@@ -7,12 +7,13 @@ import { pollWhileVisible } from '../../core/polling';
 import { SessionService } from '../../core/session.service';
 import { ClaimOverviewComponent } from '../../shared/claim-overview.component';
 import { ClaimTimelineComponent } from '../../shared/claim-timeline.component';
+import { SkeletonRowsComponent } from '../../shared/skeleton.component';
 import { ActionsPanelComponent } from './actions-panel.component';
 
 /** Staff view of one claim: details, claimant answers and timeline on the left, actions on the right. */
 @Component({
   selector: 'app-workbench-page',
-  imports: [RouterLink, ClaimOverviewComponent, ClaimTimelineComponent, ActionsPanelComponent],
+  imports: [RouterLink, ClaimOverviewComponent, ClaimTimelineComponent, ActionsPanelComponent, SkeletonRowsComponent],
   template: `
     <a routerLink="/work/mine" class="back">← {{ session.role() === 'LEAD' ? 'Claims' : 'My claims' }}</a>
 
@@ -48,7 +49,7 @@ import { ActionsPanelComponent } from './actions-panel.component';
         </aside>
       </div>
     } @else if (!notFound()) {
-      <p class="muted">Loading…</p>
+      <app-skeleton-rows [rows]="3" />
     } @else {
       <div class="card">Claim not found.</div>
     }

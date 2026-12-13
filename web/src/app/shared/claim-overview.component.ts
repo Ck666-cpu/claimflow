@@ -55,7 +55,7 @@ import { StatusBadgeComponent } from './status-badge.component';
   styles: `
     .header { display: flex; align-items: center; gap: var(--space-3); margin-bottom: var(--space-3); }
     .header h1 { margin: 0; }
-    .facts { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: var(--space-3); margin: 0 0 var(--space-4); }
+    .facts { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--space-3); margin: 0 0 var(--space-4); }
     dt { font-size: 0.8rem; color: var(--text-muted); }
     dd { margin: 0; font-weight: 500; }
     .rejection { padding: var(--space-3); margin-bottom: var(--space-4); border-radius: var(--radius); background: var(--danger-soft); }

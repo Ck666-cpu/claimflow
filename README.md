@@ -120,6 +120,9 @@ How it behaves:
 - Every command sends the version of the claim on screen. If someone else changed it, the API's "changed by someone else" message is shown and the claim reloads.
 - Lists, claims, notifications and the dashboard refresh every 15 s while the tab is visible, and right away when you come back to the tab (ADR-14).
 - Errors from the API are shown as dismissible banners with the problem details from the server. Claimants never see the reserve.
+- Claim lists have search and sortable columns (amounts are not sortable: a list mixes currencies). Staff filters live in the URL, so the lead's dashboard tiles open the matching list (for example `/work/mine?sla=breached`).
+- Claimants see a progress tracker (Reported → In review → Decision → Paid) with a plain-language "what happens next". It is display only; actions still come from `allowedNext`.
+- Works on a phone: the top bar reflows, and less important columns are hidden below 640 px.
 
 ## Design
 

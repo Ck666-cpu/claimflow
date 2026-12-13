@@ -1,8 +1,15 @@
+<a class="skip-link" href="#main">Skip to content</a>
 <header class="topbar">
-  <a class="brand" [routerLink]="session.home()">ClaimFlow</a>
+  <a class="brand" [routerLink]="session.home()" aria-label="ClaimFlow home">
+    <svg class="logo" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5l-8-3Z" fill="currentColor" />
+      <path d="m8.5 12 2.5 2.5 4.5-5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+    </svg>
+    ClaimFlow
+  </a>
 
   @if (session.user(); as user) {
-    <nav class="nav">
+    <nav class="nav" aria-label="Main">
       @if (session.isClaimant()) {
         <a routerLink="/claims" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">My claims</a>
         <a routerLink="/claims/new" routerLinkActive="active">Report an incident</a>
@@ -21,12 +28,12 @@
         <strong>{{ user.name }}</strong>
         <span class="role">{{ roleLabels[user.role] }}</span>
       </span>
-      <a routerLink="/login" class="switch">Switch user</a>
+      <a routerLink="/login" class="switch">Switch<span class="hide-xs"> user</span></a>
     </div>
   }
 </header>
 
-<main class="page">
+<main class="page" id="main" tabindex="-1">
   <app-error-banner />
   <router-outlet />
 </main>
