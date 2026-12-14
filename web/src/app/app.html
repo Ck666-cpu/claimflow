@@ -33,6 +33,13 @@
   }
 </header>
 
+@if (demo) {
+  <div class="demo-bar" role="note">
+    <span><strong>Demo</strong> · runs entirely in your browser with sample data. Nothing you enter leaves this device.</span>
+    <button type="button" class="link" (click)="resetDemo()">Reset demo data</button>
+  </div>
+}
+
 <main class="page" id="main" tabindex="-1">
   <app-error-banner />
   <router-outlet />

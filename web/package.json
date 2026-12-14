@@ -7,7 +7,10 @@
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
-    "api": "ng-openapi-gen --input ../docs/api/openapi.yaml --output src/app/api"
+    "api": "ng-openapi-gen --input ../docs/api/openapi.yaml --output src/app/api",
+    "build:demo": "ng build --configuration demo",
+    "start:demo": "ng serve --configuration demo",
+    "deploy:cloudflare": "npm run build:demo && wrangler deploy"
   },
   "private": true,
   "packageManager": "npm@10.9.9",
@@ -29,6 +32,7 @@
     "ng-openapi-gen": "^1.1.0",
     "prettier": "^3.8.1",
     "typescript": "~6.0.2",
-    "vitest": "^5.0.0"
+    "vitest": "^5.0.0",
+    "wrangler": "^4.173.1"
   }
 }

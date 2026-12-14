@@ -47,12 +47,36 @@
                   "maximumError": "8kB"
                 }
               ],
-              "outputHashing": "all"
+              "outputHashing": "all",
+              "define": {
+                "CLAIMFLOW_DEMO": "false"
+              }
             },
             "development": {
               "optimization": false,
               "extractLicenses": false,
-              "sourceMap": true
+              "sourceMap": true,
+              "define": {
+                "CLAIMFLOW_DEMO": "false"
+              }
+            },
+            "demo": {
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "500kB",
+                  "maximumError": "1MB"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "4kB",
+                  "maximumError": "8kB"
+                }
+              ],
+              "outputHashing": "all",
+              "define": {
+                "CLAIMFLOW_DEMO": "true"
+              }
             }
           },
           "defaultConfiguration": "production"
@@ -65,6 +89,9 @@
             },
             "development": {
               "buildTarget": "web:build:development"
+            },
+            "demo": {
+              "buildTarget": "web:build:demo"
             }
           },
           "defaultConfiguration": "development",

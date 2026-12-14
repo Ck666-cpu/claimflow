@@ -1,0 +1,12 @@
+// Cloudflare Workers static assets: the demo build (npm run build:demo), no Worker code.
+// The demo answers the API in the browser, so nothing else is deployed. Deploy: npm run deploy:cloudflare
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "claimflow-demo",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist/web/browser",
+    // Angular routes (/claims/…, /work/…) are client-side: unknown paths get index.html
+    "not_found_handling": "single-page-application"
+  }
+}

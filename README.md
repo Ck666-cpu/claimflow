@@ -2,7 +2,7 @@
 
 A claims platform for motor and property claims: claimants report and track claims, claims staff assess and decide them, and team leads see workload and outstanding exposure. Take-home assessment build; backend first.
 
-> Local only. Not hosted publicly. No client branding or proprietary material is used.
+> Runs locally with the full stack (below), or as a static **demo build** on Cloudflare in which the API runs in the browser (see [Demo build](#demo-build-cloudflare)). No client branding or proprietary material is used.
 
 ## Stack
 
@@ -124,7 +124,20 @@ How it behaves:
 - Claimants see a progress tracker (Reported → In review → Decision → Paid) with a plain-language "what happens next". It is display only; actions still come from `allowedNext`.
 - Works on a phone: the top bar reflows, and less important columns are hidden below 640 px.
 
-## Design
+## Demo build (Cloudflare)
+
+`npm run build:demo` builds the same Angular app with an in-browser backend (`web/src/app/demo/`) that answers every `/api` call: the claim lifecycle, role and ownership checks, optimistic locking, idempotent submit, problem details, metrics and claimant notifications, seeded with the same data as the Flyway migrations. State lives in the visitor's `localStorage`; a "Reset demo data" link restores the seed. The regular build never downloads this code (it is a lazy chunk behind a build-time flag).
+
+It exists so the UI can be tried without Docker, Java or Kafka. It is not the system: the Java services, their outbox and their tests remain the source of truth, and the demo has no Kafka or real persistence.
+
+```bash
+cd web
+npm run start:demo          # http://localhost:4200, no backend needed
+npm run deploy:cloudflare   # build:demo + wrangler deploy (Workers static assets, see wrangler.jsonc)
+```
+
+The first deploy asks Wrangler to sign in (`npx wrangler login`), or set `CLOUDFLARE_API_TOKEN` for a token with the "Edit Cloudflare Workers" permission.
+
 
 - Decisions and trade-offs: [`docs/decisions.md`](docs/decisions.md)
 - Events on Kafka (contract, delivery, dead letters, failure demo): [`docs/events.md`](docs/events.md)
