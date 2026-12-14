@@ -1,0 +1,15 @@
+# A one-node local cluster (module 4). The node is a Docker container; these mappings expose NodePort
+# services on the same host ports Docker Compose uses, so the browser URLs, the Keycloak redirect URIs and
+# the token issuer (http://localhost:8180/...) are identical in both setups.
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: claimflow
+nodes:
+  - role: control-plane
+    extraPortMappings:
+      - containerPort: 30088   # web (nginx + /api proxy)
+        hostPort: 8088
+      - containerPort: 30180   # keycloak
+        hostPort: 8180
+      - containerPort: 30080   # claims-service, for Swagger UI and curl
+        hostPort: 8080

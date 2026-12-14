@@ -1,0 +1,46 @@
+# Everything ClaimFlow needs, in namespace "claimflow" (module 4: docs/learning/04-kubernetes.md).
+# Render:  kubectl kustomize --load-restrictor LoadRestrictionsNone k8s
+# Apply:   ./k8s/up.sh   (creates the kind cluster, builds and loads the images, applies, waits)
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: claimflow
+
+resources:
+  - namespace.yaml
+  - postgres.yaml
+  - kafka.yaml
+  - keycloak.yaml
+  - claims-service.yaml
+  - notification-service.yaml
+  - web.yaml
+
+labels:
+  - pairs:
+      app.kubernetes.io/part-of: claimflow
+    includeSelectors: false
+
+# Settings shared by both services. A change here gets a new ConfigMap name (content hash), so the
+# Deployments that use it roll out automatically.
+configMapGenerator:
+  - name: service-config
+    literals:
+      - DB_URL=jdbc:postgresql://postgres:5432/claimflow
+      - KAFKA_BOOTSTRAP=kafka:9092
+      # Tokens say iss=http://localhost:8180/... (the URL the browser used); keys are fetched inside the cluster
+      - JWT_ISSUER=http://localhost:8180/realms/claimflow
+      - JWT_JWK_SET_URI=http://keycloak:8080/realms/claimflow/protocol/openid-connect/certs
+      - AUTH_MODE=jwt
+  - name: keycloak-realm
+    files:
+      - claimflow-realm.json=../infra/keycloak/claimflow-realm.json   # needs --load-restrictor LoadRestrictionsNone
+
+# Local learning cluster only: real clusters keep secrets out of git (Sealed Secrets, External Secrets, Vault…)
+secretGenerator:
+  - name: db-credentials
+    literals:
+      - POSTGRES_USER=claimflow
+      - POSTGRES_PASSWORD=claimflow
+  - name: keycloak-admin
+    literals:
+      - KC_BOOTSTRAP_ADMIN_USERNAME=admin
+      - KC_BOOTSTRAP_ADMIN_PASSWORD=admin
