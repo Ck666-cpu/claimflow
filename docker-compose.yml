@@ -2,6 +2,14 @@
 #   Infra only (run services from the IDE / mvn):  docker compose up -d
 #   Everything, built from source:                 docker compose --profile app up -d --build   → http://localhost:8088
 
+# Settings both Spring services share (a Compose "extension field", reused below with *service-env)
+x-service-env: &service-env
+  DB_URL: jdbc:postgresql://postgres:5432/claimflow
+  KAFKA_BOOTSTRAP: kafka:29092
+  # Tokens say iss=http://localhost:8180/… (the URL the browser used); keys are fetched over the compose network
+  JWT_ISSUER: http://localhost:8180/realms/claimflow
+  JWT_JWK_SET_URI: http://keycloak:8080/realms/claimflow/protocol/openid-connect/certs
+
 services:
   postgres:
     image: postgres:17-alpine
@@ -72,18 +80,33 @@ services:
       timeout: 5s
       retries: 30
 
+  # Local AWS emulator for module 5 (Moto, Apache-2.0, no account). S3 and IAM on http://localhost:4566.
+  # State is in memory: after a restart, run `terraform apply` in infra/terraform again.
+  aws:
+    image: motoserver/moto:5.2.6
+    ports:
+      - "4566:5000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:5000/moto-api/')"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
   claims-service:
     profiles: ["app"]
     image: claimflow/claims-service:dev        # same tag is loaded into kind in module 4
     build:
       context: .
       dockerfile: claims-service/Dockerfile
-    environment: &service-env
-      DB_URL: jdbc:postgresql://postgres:5432/claimflow
-      KAFKA_BOOTSTRAP: kafka:29092
-      # Tokens say iss=http://localhost:8180/… (the URL the browser used); keys are fetched over the compose network
-      JWT_ISSUER: http://localhost:8180/realms/claimflow
-      JWT_JWK_SET_URI: http://keycloak:8080/realms/claimflow/protocol/openid-connect/certs
+    # Module 5: written by `terraform apply` in infra/terraform (bucket, region, IAM keys). Absent = documents off.
+    env_file:
+      - path: infra/terraform/generated/documents.env
+        required: false
+    environment:
+      <<: *service-env
+      # S3 as the service reaches it (compose network) and as the browser reaches it (pre-signed URLs)
+      DOCUMENTS_ENDPOINT: http://aws:5000
+      DOCUMENTS_PUBLIC_ENDPOINT: http://localhost:4566
     ports:
       - "8080:8080"
     depends_on:

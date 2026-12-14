@@ -75,6 +75,11 @@
       <groupId>org.springframework.boot</groupId>
       <artifactId>spring-boot-starter-security-oauth2-resource-server</artifactId>
     </dependency>
+    <!-- Claim documents in S3 (module 5): client + pre-signer; works against real AWS or a local emulator -->
+    <dependency>
+      <groupId>software.amazon.awssdk</groupId>
+      <artifactId>s3</artifactId>
+    </dependency>
     <!-- API contract -->
     <dependency>
       <groupId>org.springdoc</groupId>

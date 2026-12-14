@@ -6,6 +6,7 @@ import { ClaimsApi } from '../../core/claims-api.service';
 import { pollWhileVisible } from '../../core/polling';
 import { SessionService } from '../../core/session.service';
 import { ClaimOverviewComponent } from '../../shared/claim-overview.component';
+import { ClaimDocumentsComponent } from '../../shared/claim-documents.component';
 import { ClaimTimelineComponent } from '../../shared/claim-timeline.component';
 import { SkeletonRowsComponent } from '../../shared/skeleton.component';
 import { ActionsPanelComponent } from './actions-panel.component';
@@ -13,7 +14,7 @@ import { ActionsPanelComponent } from './actions-panel.component';
 /** Staff view of one claim: details, claimant answers and timeline on the left, actions on the right. */
 @Component({
   selector: 'app-workbench-page',
-  imports: [RouterLink, ClaimOverviewComponent, ClaimTimelineComponent, ActionsPanelComponent, SkeletonRowsComponent],
+  imports: [RouterLink, ClaimOverviewComponent, ClaimDocumentsComponent, ClaimTimelineComponent, ActionsPanelComponent, SkeletonRowsComponent],
   template: `
     <a routerLink="/work/mine" class="back">← {{ session.role() === 'LEAD' ? 'Claims' : 'My claims' }}</a>
 
@@ -37,6 +38,8 @@ import { ActionsPanelComponent } from './actions-panel.component';
               }
             </div>
           }
+
+          <app-claim-documents [claimId]="c.id!" />
 
           <div class="card">
             <h2>Timeline</h2>

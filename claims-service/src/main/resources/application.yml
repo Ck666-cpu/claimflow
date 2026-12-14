@@ -73,7 +73,16 @@ claimflow:
     mode: ${AUTH_MODE:jwt}
     user-id-claim: ${JWT_USER_ID_CLAIM:sub}     # Keycloak: sub is the user's id. Auth0: a custom claim (docs/learning/02-auth.md)
     roles-claim: ${JWT_ROLES_CLAIM:roles}       # list of role names: CLAIMANT, OFFICER, LEAD
-  sla-days: 10                  # open claims older than this count as SLA breaches
+  sla-days: 10
+  # Module 5: claim documents in S3. Off unless DOCUMENTS_ENABLED=true (infra/terraform writes the settings).
+  documents:
+    enabled: ${DOCUMENTS_ENABLED:false}
+    bucket: ${DOCUMENTS_BUCKET:claimflow-documents}
+    region: ${AWS_REGION:ap-southeast-1}
+    endpoint: ${DOCUMENTS_ENDPOINT:http://localhost:4566}         # S3 API as this service reaches it; empty = real AWS
+    public-endpoint: ${DOCUMENTS_PUBLIC_ENDPOINT:http://localhost:4566}  # host in pre-signed URLs, as the browser reaches it
+    url-ttl: PT5M                                                 # how long a pre-signed URL works
+    max-size-bytes: 10485760                                      # 10 MB                  # open claims older than this count as SLA breaches
   events-topic: claims.events
   events-replication: 1         # local single broker; production 3 (with min.insync.replicas=2)
   outbox:

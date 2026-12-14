@@ -10,11 +10,12 @@ import { nonBlank } from '../../shared/validators';
 import { ClaimOverviewComponent } from '../../shared/claim-overview.component';
 import { ClaimProgressComponent } from '../../shared/claim-progress.component';
 import { SkeletonRowsComponent } from '../../shared/skeleton.component';
+import { ClaimDocumentsComponent } from '../../shared/claim-documents.component';
 import { ClaimTimelineComponent } from '../../shared/claim-timeline.component';
 
 @Component({
   selector: 'app-claim-detail-page',
-  imports: [ReactiveFormsModule, RouterLink, ClaimOverviewComponent, ClaimProgressComponent, ClaimTimelineComponent, SkeletonRowsComponent],
+  imports: [ReactiveFormsModule, RouterLink, ClaimOverviewComponent, ClaimProgressComponent, ClaimDocumentsComponent, ClaimTimelineComponent, SkeletonRowsComponent],
   template: `
     <a routerLink="/claims" class="back">← My claims</a>
 
@@ -55,6 +56,8 @@ import { ClaimTimelineComponent } from '../../shared/claim-timeline.component';
           }
         </div>
       }
+
+      <app-claim-documents [claimId]="c.id!" [canUpload]="!(c.status === 'SETTLED' || c.status === 'REJECTED' || c.status === 'WITHDRAWN')" />
 
       <div class="card">
         <h2>Timeline</h2>

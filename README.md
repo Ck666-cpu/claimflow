@@ -64,6 +64,7 @@ Every request carries an access token from Keycloak (`Authorization: Bearer …`
 | POST | `/api/v1/claims/{id}/decision` | assigned officer, lead | Approve (amount) or reject (reason) |
 | POST | `/api/v1/claims/{id}/settle` | assigned officer, lead | Mark an approved claim settled |
 | POST | `/api/v1/claims/{id}/withdraw` | owning claimant | Withdraw before a decision |
+| POST, GET | `/api/v1/claims/{id}/documents/…` | staff, owning claimant | Attach and download files via S3 pre-signed URLs (module 5; off unless `DOCUMENTS_ENABLED=true`) |
 | GET | `/api/v1/metrics/workload` | officer, lead | Queue, waiting on claimant, SLA breaches, per-officer load |
 | GET | `/api/v1/metrics/exposure` | lead | Sum of reserves on open claims per market, in its currency |
 | GET | `/api/v1/notifications/mine` | anyone (port 8081) | My notifications, newest first |
@@ -168,7 +169,6 @@ The brief asks for ruthless prioritisation, so I built depth on the backend firs
 
 | Item | Why not | What I would do next |
 | --- | --- | --- |
-| Document and photo upload | Storage and virus scanning add infrastructure without showing new design | Object storage with pre-signed URLs; metadata on the claim |
 | Payments | Settlement is recorded, not paid | Integrate a payments service as another event consumer |
 | FX conversion for exposure | Summing across currencies would be wrong without rates | A rates source and a reporting currency, clearly labelled |
 | Live updates (SSE / WebSocket) | Polling every 15 s is enough at demo scale | SSE from a small read service fed by `claims.events` |
