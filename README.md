@@ -31,10 +31,10 @@ mvn -pl notification-service spring-boot:run
 cd web && npm install && npm start      # http://localhost:4200
 ```
 
-Or run everything except the frontend in containers:
+Or run everything, frontend included, in containers ([module 3](docs/learning/03-docker.md)):
 
 ```bash
-docker compose --profile app up -d --build
+docker compose --profile app up -d --build    # http://localhost:8088, sign in as alice / password
 ```
 
 Useful URLs: Swagger UI http://localhost:8080/swagger-ui.html · health http://localhost:8080/actuator/health · notifications Swagger UI http://localhost:8081/swagger-ui.html

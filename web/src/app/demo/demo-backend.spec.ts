@@ -57,7 +57,7 @@ describe('DemoBackend', () => {
     }, { idempotencyKey: 'k1' });
     expect(submitted.status).toBe(201);
     const id = submitted.body.id;
-    expect(submitted.body.referenceNo).toBe('CLM-000008');
+    expect(submitted.body.referenceNo).toBe('CLM-001001');
 
     let c = call(BEN, 'POST', `/api/v1/claims/${id}/assign`, { version: 0 }).body;
     expect([c.status, c.assigneeId, c.version]).toEqual(['UNDER_REVIEW', BEN, 1]);

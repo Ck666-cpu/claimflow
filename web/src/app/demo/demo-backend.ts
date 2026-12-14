@@ -245,7 +245,7 @@ export function seedState(now: Date = new Date()): DemoState {
       ],
     }),
   ];
-  return { claims, notifications: [], idempotencyKeys: {}, nextReference: 8 };
+  return { claims, notifications: [], idempotencyKeys: {}, nextReference: 1001 }; // V1: claim_reference_seq START 1001
 }
 
 // ------------------------------------------------------------------------------------------ backend

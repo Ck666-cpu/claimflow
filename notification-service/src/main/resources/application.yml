@@ -45,6 +45,10 @@ spring:
           audiences: ${JWT_AUDIENCE:claimflow-api}
 
 management:
+  endpoint:
+    health:
+      probes:
+        enabled: true           # /actuator/health/liveness and /readiness for Docker and Kubernetes
   endpoints:
     web:
       exposure:

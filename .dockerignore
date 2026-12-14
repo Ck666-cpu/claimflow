@@ -1,0 +1,8 @@
+# Keep the build context small: Docker sends all of it to the daemon on every build
+.git
+**/target
+web/node_modules
+web/dist
+web/.angular
+.idea
+*.log
