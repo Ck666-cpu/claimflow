@@ -31,6 +31,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * outbox resubmitter waits an hour. The bootstrap address points nowhere, so an accidental Kafka call would fail loudly.
  */
 @SpringBootTest(properties = {
+        "claimflow.auth.mode=header", // these tests send X-User-Id; JWT is covered by ClaimControllerJwtTest
         "spring.modulith.events.externalization.enabled=false",
         "spring.kafka.admin.auto-create=false",
         "spring.kafka.bootstrap-servers=localhost:1",

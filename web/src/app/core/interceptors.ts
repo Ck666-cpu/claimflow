@@ -1,11 +1,23 @@
 import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { catchError, throwError } from 'rxjs';
+import { AuthService } from './auth.service';
 import { ErrorBannerService, ProblemDetail } from './error-banner.service';
 import { SessionService } from './session.service';
 
-/** Sends the selected demo user as X-User-Id (stub authentication, ADR-9). */
+/**
+ * Identifies the caller on /api calls: the access token (OIDC mode, ADR-15) or the selected demo user's
+ * X-User-Id (header mode, ADR-9). Never sent to other origins, so the token cannot leak to a third party.
+ */
 export const userIdInterceptor: HttpInterceptorFn = (req, next) => {
+  if (!req.url.startsWith('/api/')) {
+    return next(req);
+  }
+  const auth = inject(AuthService);
+  if (auth.oidc) {
+    const token = auth.accessToken();
+    return next(token ? req.clone({ setHeaders: { Authorization: `Bearer ${token}` } }) : req);
+  }
   const user = inject(SessionService).user();
   return next(user ? req.clone({ setHeaders: { 'X-User-Id': user.id } }) : req);
 };

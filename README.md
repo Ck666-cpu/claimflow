@@ -49,7 +49,7 @@ docker compose exec kafka /opt/kafka/bin/kafka-console-consumer.sh --bootstrap-s
 
 ## API
 
-Every request carries `X-User-Id` (a seeded user id, see below). Errors are RFC 9457 problem details. Commands carry the `version` the client last read (optimistic locking, 409 if stale).
+Every request carries an access token from Keycloak (`Authorization: Bearer …`, see [module 2](docs/learning/02-auth.md)); with `AUTH_MODE=header` the old `X-User-Id` stub works instead (tests, demo). Errors are RFC 9457 problem details. Commands carry the `version` the client last read (optimistic locking, 409 if stale).
 
 | Method | Path | Who | What |
 | --- | --- | --- | --- |
@@ -81,15 +81,15 @@ curl http://localhost:8080/v3/api-docs.yaml -o docs/api/openapi.yaml
 
 ## Demo users (seeded)
 
-Real authentication is out of scope. The frontend sends an `X-User-Id` header for the selected user.
+Sign in at Keycloak (`docker compose up -d keycloak`) with the username below and password `password`. With `AUTH_MODE=header` on the services and `"mode": "header"` in `web/public/config.json`, the frontend instead offers a user picker and sends `X-User-Id`.
 
-| User | Role | ID |
-| --- | --- | --- |
-| Alice Tan | Claimant | `00000000-0000-0000-0000-000000000001` |
-| Raj Kumar | Claimant | `00000000-0000-0000-0000-000000000002` |
-| Ben Lim | Officer | `00000000-0000-0000-0000-000000000011` |
-| Chitra Nair | Officer | `00000000-0000-0000-0000-000000000012` |
-| Daniel Wong | Team lead | `00000000-0000-0000-0000-000000000021` |
+| User | Keycloak username | Role | ID |
+| --- | --- | --- | --- |
+| Alice Tan | `alice` | Claimant | `00000000-0000-0000-0000-000000000001` |
+| Raj Kumar | `raj` | Claimant | `00000000-0000-0000-0000-000000000002` |
+| Ben Lim | `ben` | Officer | `00000000-0000-0000-0000-000000000011` |
+| Chitra Nair | `chitra` | Officer | `00000000-0000-0000-0000-000000000012` |
+| Daniel Wong | `daniel` | Team lead | `00000000-0000-0000-0000-000000000021` |
 
 ## Frontend
 
@@ -168,7 +168,6 @@ The brief asks for ruthless prioritisation, so I built depth on the backend firs
 
 | Item | Why not | What I would do next |
 | --- | --- | --- |
-| Real authentication | Out of the time box; roles are still enforced via a stubbed `X-User-Id` header | OIDC (e.g. Keycloak) with JWTs; map roles from token claims |
 | Document and photo upload | Storage and virus scanning add infrastructure without showing new design | Object storage with pre-signed URLs; metadata on the claim |
 | Payments | Settlement is recorded, not paid | Integrate a payments service as another event consumer |
 | FX conversion for exposure | Summing across currencies would be wrong without rates | A rates source and a reporting currency, clearly labelled |

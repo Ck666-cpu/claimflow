@@ -1,0 +1,8 @@
+{
+  "auth": {
+    "mode": "oidc",
+    "authority": "http://localhost:8180/realms/claimflow",
+    "clientId": "claimflow-web",
+    "scope": "openid profile email"
+  }
+}

@@ -35,6 +35,15 @@ spring:
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
       value-serializer: org.apache.kafka.common.serialization.StringSerializer
 
+  # Same identity provider and audience as claims-service (docs/learning/02-auth.md)
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${JWT_ISSUER:http://localhost:8180/realms/claimflow}
+          jwk-set-uri: ${JWT_JWK_SET_URI:http://localhost:8180/realms/claimflow/protocol/openid-connect/certs}
+          audiences: ${JWT_AUDIENCE:claimflow-api}
+
 management:
   endpoints:
     web:
@@ -42,5 +51,8 @@ management:
         include: health,info
 
 claimflow:
+  auth:
+    mode: ${AUTH_MODE:jwt}                   # jwt (Bearer token) or header (X-User-Id stub)
+    user-id-claim: ${JWT_USER_ID_CLAIM:sub}
   events-topic: claims.events
   events-replication: 1         # for claims.events.DLT; local single broker, production 3

@@ -1,5 +1,5 @@
 /**
- * Shared module: current-user resolution from the X-User-Id header, RFC 7807 error
+ * Shared module: security (JWT resource server, or the X-User-Id stub), current-user resolution, RFC 9457 error
  * handling, and other cross-cutting helpers used by the other modules.
  */
 package com.claimflow.claims.shared;

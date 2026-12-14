@@ -7,10 +7,12 @@ import com.claimflow.claims.shared.AppUserRepository;
 import com.claimflow.claims.shared.ForbiddenException;
 import com.claimflow.claims.shared.NotFoundException;
 import com.claimflow.claims.shared.Role;
+import com.claimflow.claims.shared.SecurityConfig;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
@@ -36,11 +38,12 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 /**
  * Web slice test: only the MVC layer starts (ClaimController, ApiExceptionHandler, the X-User-Id
- * resolver). The services are Mockito mocks, so these tests pin down the HTTP contract alone:
+ * resolver) in header mode. The services are Mockito mocks, so these tests pin down the HTTP contract alone:
  * status codes, Location header, RFC 9457 problem bodies, bean validation. No database, no Kafka:
  * they run in milliseconds with plain `mvn test`.
  */
-@WebMvcTest(ClaimController.class)
+@WebMvcTest(controllers = ClaimController.class, properties = "claimflow.auth.mode=header")
+@Import(SecurityConfig.class)
 class ClaimControllerTest {
 
     static final UUID ALICE = UUID.fromString("00000000-0000-0000-0000-000000000001");

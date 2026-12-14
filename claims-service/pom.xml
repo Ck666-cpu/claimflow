@@ -70,6 +70,11 @@
       <artifactId>spring-boot-starter-kafka</artifactId>
     </dependency>
 
+    <!-- Security: validates OAuth 2 / OIDC access tokens (JWT) from Keycloak or Auth0 (module 2) -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-security-oauth2-resource-server</artifactId>
+    </dependency>
     <!-- API contract -->
     <dependency>
       <groupId>org.springdoc</groupId>
@@ -80,6 +85,11 @@
     <dependency>
       <groupId>org.springframework.boot</groupId>
       <artifactId>spring-boot-starter-test</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-security-test</artifactId>
       <scope>test</scope>
     </dependency>
     <!-- Test slices (Boot 4 ships each slice in its own module): @DataJpaTest, @WebMvcTest -->

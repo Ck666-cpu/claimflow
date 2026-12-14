@@ -28,7 +28,11 @@
         <strong>{{ user.name }}</strong>
         <span class="role">{{ roleLabels[user.role] }}</span>
       </span>
-      <a routerLink="/login" class="switch">Switch<span class="hide-xs"> user</span></a>
+      @if (auth.oidc) {
+        <button type="button" class="link switch" (click)="auth.logout()">Sign out</button>
+      } @else {
+        <a routerLink="/login" class="switch">Switch<span class="hide-xs"> user</span></a>
+      }
     </div>
   }
 </header>

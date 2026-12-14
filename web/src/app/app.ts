@@ -1,6 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { SessionService } from './core/session.service';
+import { AuthService } from './core/auth.service';
 import { ROLE_LABELS } from './core/users';
 import { DEMO_MODE, DemoStore } from './demo/demo-mode';
 import { ErrorBannerComponent } from './layout/error-banner.component';
@@ -14,6 +15,7 @@ import { NotificationsBellComponent } from './layout/notifications-bell.componen
 })
 export class App {
   protected readonly session = inject(SessionService);
+  protected readonly auth = inject(AuthService);
   protected readonly roleLabels = ROLE_LABELS;
   protected readonly demo = DEMO_MODE;
   private readonly demoStore = DEMO_MODE ? inject(DemoStore) : null;

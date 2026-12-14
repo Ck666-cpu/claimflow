@@ -6,7 +6,8 @@ import { homeRedirect, roleGuard } from './core/role.guard';
  * (/claims for claimants, /work/queue for staff), or /login when nobody is selected.
  */
 export const routes: Routes = [
-  { path: 'login', title: 'Choose a user', loadComponent: () => import('./pages/login.page').then((m) => m.LoginPage) },
+  { path: 'auth/callback', title: 'Signing in', loadComponent: () => import('./pages/auth-callback.page').then((m) => m.AuthCallbackPage) },
+  { path: 'login', title: 'Sign in', loadComponent: () => import('./pages/login.page').then((m) => m.LoginPage) },
   {
     path: 'claims',
     canActivate: [roleGuard('CLAIMANT')],
